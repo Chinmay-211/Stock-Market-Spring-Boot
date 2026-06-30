@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NammaStocks - Recommendations</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary-color: #2e7d32;
+        --secondary-color: #1565c0;
+        --accent-color: #f57c00;
+        --danger-color: #c62828;
+        --gray-100: #f8f9fa;
+        --gray-200: #e9ecef;
+        --gray-600: #6c757d;
+        --gray-700: #495057;
+        --gray-800: #343a40;
+        --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--gray-100);
+        color: var(--gray-800);
+      }
+
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .navbar {
+        background: white;
+        box-shadow: var(--shadow);
+        padding: 15px 0;
+      }
+
+      .navbar-container,
+      .nav-links {
+        align-items: center;
+        display: flex;
+        gap: 20px;
+        justify-content: space-between;
+      }
+
+      .logo,
+      .nav-link {
+        color: var(--gray-700);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .logo {
+        color: var(--gray-800);
+        font-size: 24px;
+      }
+
+      .logo i,
+      .logo span {
+        color: var(--primary-color);
+      }
+
+      .content {
+        background: white;
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        margin: 40px 0;
+        padding: 30px;
+      }
+
+      .section-title {
+        color: var(--secondary-color);
+        font-size: 26px;
+        margin-bottom: 8px;
+      }
+
+      .section-copy {
+        color: var(--gray-600);
+        margin-bottom: 22px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        margin-bottom: 34px;
+      }
+
+      .card {
+        border: 1px solid var(--gray-200);
+        border-radius: 8px;
+        padding: 18px;
+      }
+
+      .card-head {
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .ticker {
+        color: var(--secondary-color);
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .company,
+      .reason {
+        color: var(--gray-600);
+        font-size: 14px;
+      }
+
+      .signal {
+        background: var(--accent-color);
+        border-radius: 6px;
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 10px;
+      }
+
+      .metrics {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: 1fr 1fr;
+        margin: 14px 0;
+      }
+
+      .metric {
+        background: var(--gray-100);
+        border-radius: 6px;
+        padding: 10px;
+      }
+
+      .label {
+        color: var(--gray-600);
+        font-size: 12px;
+      }
+
+      .value {
+        font-weight: 700;
+      }
+
+      .positive {
+        color: var(--primary-color);
+      }
+
+      .negative {
+        color: var(--danger-color);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .btn {
+        border-radius: 6px;
+        color: white;
+        display: inline-flex;
+        gap: 6px;
+        font-weight: 600;
+        padding: 9px 13px;
+        text-decoration: none;
+      }
+
+      .btn-primary {
+        background: var(--primary-color);
+      }
+
+      .btn-secondary {
+        background: var(--secondary-color);
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="container navbar-container">
+        <a href="/" class="logo"><i class="fas fa-chart-line"></i> Namma<span>Stocks</span></a>
+        <div class="nav-links">
+          <a href="/view-stocks" class="nav-link">Stocks</a>
+          <a href="/watchlist" class="nav-link">Watchlist</a>
+          <a href="/portfolio" class="nav-link">Portfolio</a>
+          <a href="/logout" class="nav-link">Logout</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container">
+      <section class="content">
+        <h1 class="section-title"><i class="fas fa-lightbulb"></i> Recommended Stocks</h1>
+        <p class="section-copy">Ranked from local price momentum and portfolio-ready scoring.</p>
+
+        <div class="grid">
+          <article class="card" th:each="stock : ${recommendations}">
+            <div class="card-head">
+              <div>
+                <div class="ticker" th:text="${stock.ticker}"></div>
+                <div class="company" th:text="${stock.companyName}"></div>
+              </div>
+              <span class="signal" th:text="${stock.signal}"></span>
+            </div>
+            <div class="metrics">
+              <div class="metric">
+                <div class="label">Price</div>
+                <div class="value" th:text="'Rs. ' + ${#numbers.formatDecimal(stock.currentPrice, 0, 'COMMA', 2, 'POINT')}"></div>
+              </div>
+              <div class="metric">
+                <div class="label">Score</div>
+                <div class="value" th:text="${stock.score}"></div>
+              </div>
+              <div class="metric">
+                <div class="label">Change</div>
+                <div
+                  th:class="${stock.changePercent >= 0 ? 'value positive' : 'value negative'}"
+                  th:text="${stock.changePercent >= 0 ? '+' + stock.changePercent + '%' : stock.changePercent + '%'}"
+                ></div>
+              </div>
+            </div>
+            <p class="reason" th:text="${stock.reason}"></p>
+            <div class="actions">
+              <a th:href="'/buy-stock/' + ${stock.ticker}" class="btn btn-primary">
+                <i class="fas fa-shopping-cart"></i> Buy
+              </a>
+              <a th:href="'/watchlist/add/' + ${stock.ticker}" class="btn btn-secondary">
+                <i class="fas fa-star"></i> Watch
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <h2 class="section-title"><i class="fas fa-chart-line"></i> Top Movers</h2>
+        <p class="section-copy">Stocks with the strongest absolute movement today.</p>
+
+        <div class="grid">
+          <article class="card" th:each="stock : ${movers}">
+            <div class="card-head">
+              <div>
+                <div class="ticker" th:text="${stock.ticker}"></div>
+                <div class="company" th:text="${stock.companyName}"></div>
+              </div>
+              <span class="signal" th:text="${stock.signal}"></span>
+            </div>
+            <div class="metrics">
+              <div class="metric">
+                <div class="label">Price</div>
+                <div class="value" th:text="'Rs. ' + ${#numbers.formatDecimal(stock.currentPrice, 0, 'COMMA', 2, 'POINT')}"></div>
+              </div>
+              <div class="metric">
+                <div class="label">Change</div>
+                <div
+                  th:class="${stock.changePercent >= 0 ? 'value positive' : 'value negative'}"
+                  th:text="${stock.changePercent >= 0 ? '+' + stock.changePercent + '%' : stock.changePercent + '%'}"
+                ></div>
+              </div>
+            </div>
+            <p class="reason" th:text="${stock.reason}"></p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,64 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: nammastocks-mysql
+    environment:
+      MYSQL_DATABASE: stock_market_db
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_ROOT_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ai-engine:
+    build:
+      context: ./ai-engine
+    container_name: nammastocks-ai
+    environment:
+      FLASK_ENV: production
+      DEBUG: "False"
+      HOST: 0.0.0.0
+      PORT: 5000
+      CORS_ALLOWED_ORIGINS: http://localhost:8081
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=5)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  spring-app:
+    build:
+      context: .
+    container_name: nammastocks-spring
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ai-engine:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8081
+      DB_UN: root
+      DB_PWD: ${DB_ROOT_PASSWORD:-root}
+      DB_URL: jdbc:mysql://mysql:3306/stock_market_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      AI_SERVICE_URL: http://ai-engine:5000
+      ALPHA_VANTAGE_KEY: ${ALPHA_VANTAGE_KEY:-}
+      NEWS_API_KEY: ${NEWS_API_KEY:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@stockmarket.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@123}
+      RAZOR_KEY: ${RAZOR_KEY:-}
+      RAZOR_SECRET: ${RAZOR_SECRET:-}
+      EMAIL: ${EMAIL:-}
+      APP_PASSWORD: ${APP_PASSWORD:-}
+    ports:
+      - "8081:8081"
+
+volumes:
+  mysql-data:
